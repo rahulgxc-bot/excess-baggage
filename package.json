@@ -1,0 +1,1 @@
+{ "name": "excess-baggage", "version": "0.1.0", "private": true, "license": "MIT", "scripts": { "test": "node --test tests/scan.test.cjs", "build": "node tools/build.cjs", "sample": "node tools/make-sample.cjs" } }

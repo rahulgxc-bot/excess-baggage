@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Excess Baggage: see what an old Excel file still carries</title>
+<meta name="description" content="Put an old .xls file through the scanner and see the names, hidden sheets and numbers from other files that it still carries. The file never leaves your browser.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data: blob:">
+<style>
+/*FONTS*/
+:root {
+  --paper: #ffffff; --floor: #e9eef2; --rubber: #23303b; --ink: #17222c; --quiet: #51616e; --line: #c4d0d9;
+  --words: #e8791c; --numbers: #3f9a3a; --machine: #3a79bd; --unused: #1d2b3a; --alarm: #c8102e; --sign: #ffc72c;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--floor); color: var(--ink); font: 400 17px/1.5 Overpass, "Helvetica Neue", Arial, sans-serif; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--alarm); outline-offset: 3px; }
+[hidden] { display: none !important; }
+
+.sign { background: var(--sign); color: var(--ink); }
+.sign-in { max-width: 1240px; margin: 0 auto; padding: 20px 28px 16px; display: flex; gap: 14px 32px; align-items: end; justify-content: space-between; flex-wrap: wrap; }
+h1 { font-weight: 800; font-size: clamp(34px, 5.6vw, 62px); line-height: .95; letter-spacing: -.025em; margin: 0; }
+.sign p { margin: 0; max-width: 33em; font-size: 18px; line-height: 1.4; font-weight: 500; }
+
+main { max-width: 1240px; margin: 0 auto; padding: 28px; }
+.controls { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; margin-bottom: 26px; }
+.pick { background: var(--ink); color: #fff; border: 0; border-radius: 6px; padding: 13px 22px 11px; font-weight: 700; }
+.pick:hover { background: #2f4252; }
+.plain { background: none; border: 0; border-bottom: 2px solid var(--ink); padding: 4px 0 1px; font-weight: 600; min-height: 32px; }
+.plain:hover { border-color: var(--words); }
+.promise { color: var(--quiet); font-size: 16px; }
+
+.lane { display: grid; grid-template-columns: minmax(0, 1.62fr) minmax(310px, 1fr); gap: 34px; align-items: start; }
+
+/* the suitcase */
+.belt { position: sticky; top: 18px; }
+.case { position: relative; padding-top: 44px; }
+.handle { position: absolute; top: 8px; left: 50%; width: 27%; height: 58px; margin-left: -13.5%; border: 11px solid var(--rubber); border-bottom: 0; border-radius: 20px 20px 0 0; }
+.shell { position: relative; background: var(--paper); border: 11px solid var(--rubber); border-radius: 34px; padding: 18px; }
+.film { position: relative; display: block; }
+.film canvas { display: block; width: 100%; image-rendering: pixelated; border-radius: 8px; cursor: crosshair; touch-action: manipulation; }
+#marks { position: absolute; inset: 0; pointer-events: none; overflow: visible; width: 100%; height: 100%; }
+#marks rect { fill: none; stroke: var(--alarm); stroke-width: 3; vector-effect: non-scaling-stroke; }
+.beam { position: absolute; top: -18px; bottom: -18px; left: 0; width: 5px; background: var(--alarm); opacity: 0; pointer-events: none; }
+.scanning .beam { animation: sweep 1.5s cubic-bezier(.45,.05,.55,.95) 1; }
+.scanning canvas { animation: develop 1.5s linear 1; }
+@keyframes sweep { 0% { left: 0; opacity: 1 } 96% { left: 100%; opacity: 1 } 100% { left: 100%; opacity: 0 } }
+@keyframes develop { 0% { clip-path: inset(0 100% 0 0) } 100% { clip-path: inset(0 0 0 0) } }
+.wheels { display: flex; justify-content: space-between; padding: 0 13%; }
+.wheels i { width: 40px; height: 17px; background: var(--rubber); border-radius: 0 0 14px 14px; }
+.belt-top { height: 11px; border-radius: 6px; background: repeating-linear-gradient(90deg, var(--rubber) 0 46px, #3b4b58 46px 49px); }
+
+.key { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 16px 0 0; padding: 0; list-style: none; font-size: 15.5px; }
+.key li { display: flex; align-items: center; gap: 8px; }
+.key i { width: 17px; height: 17px; border-radius: 4px; }
+.facts { margin: 12px 0 0; color: var(--quiet); font-size: 15.5px; }
+.drop .shell { border-color: var(--words); }
+
+/* luggage tags */
+.verdict { font-size: 27px; line-height: 1.18; font-weight: 700; letter-spacing: -.012em; margin: 0 0 18px; text-wrap: balance; }
+.tags { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.tag { position: relative; background: var(--paper); border-radius: 6px 20px 20px 6px; border-left: 9px solid var(--kind); }
+.tag > button { width: 100%; text-align: left; background: none; border: 0; padding: 14px 52px 12px 16px; display: grid; grid-template-columns: auto 1fr; gap: 0 14px; align-items: baseline; border-radius: inherit; }
+.tag::after { content: ""; position: absolute; right: 17px; top: 18px; width: 17px; height: 17px; border-radius: 50%; background: var(--floor); box-shadow: inset 0 0 0 3px var(--rubber); pointer-events: none; }
+.tag b { font-size: 27px; line-height: 1.1; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.tag span { font-weight: 600; font-size: 18px; line-height: 1.25; }
+.tag.open { box-shadow: 0 0 0 3px var(--ink); }
+.inside { padding: 0 18px 16px 16px; font-size: 16px; }
+.inside p { margin: 0 0 10px; }
+.inside ul { list-style: none; margin: 0 0 12px; padding: 0; max-height: 330px; overflow: auto; border-top: 1px solid var(--line); }
+.inside li { border-bottom: 1px solid var(--line); }
+.inside li button { width: 100%; text-align: left; background: none; border: 0; padding: 8px 6px 6px; display: block; overflow-wrap: anywhere; }
+.inside li button:hover, .inside li button[aria-pressed=true] { background: #fff4d1; }
+.inside li strong { display: block; font-weight: 700; line-height: 1.3; }
+.inside li small { font-size: 14.5px; color: var(--quiet); }
+.values { padding: 6px 6px 8px; font-size: 15px; color: var(--quiet); }
+.kept { overflow-x: auto; padding: 8px 6px 12px; }
+.kept table { border-collapse: collapse; font-size: 14.5px; line-height: 1.3; }
+.kept th { font-weight: 500; color: var(--quiet); background: var(--floor); padding: 4px 8px 2px; min-width: 26px; }
+.kept td { border: 1px solid var(--line); padding: 4px 9px 2px; white-space: nowrap; max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
+.kept .n { text-align: right; font-variant-numeric: tabular-nums; }
+.fix { background: var(--floor); border-radius: 6px; padding: 10px 12px 8px; }
+.fix strong { display: block; }
+.common { color: var(--quiet); font-size: 15px; }
+
+/* bytes */
+.bytes { margin-top: 24px; background: var(--paper); border-radius: 10px; padding: 18px 20px; }
+.bytes header { display: flex; gap: 14px; justify-content: space-between; align-items: start; }
+.bytes h2 { font-size: 20px; margin: 0; line-height: 1.25; }
+.bytes header p { margin: 3px 0 0; color: var(--quiet); font-size: 16px; }
+.hex { font: 400 13.5px/1.75 "Overpass Mono", Menlo, Consolas, monospace; margin: 14px 0 0; overflow-x: auto; white-space: pre; }
+.hex .o { color: var(--quiet); }
+.hex span { border-radius: 2px; }
+.hex .k1 { color: #a84e06; } .hex .k2 { color: #24701f; } .hex .k3 { color: #225c99; } .hex .k4 { color: var(--unused); }
+.hex .hit { background: #ffe08a; }
+.steps { display: flex; gap: 18px; margin-top: 12px; }
+
+.notes { max-width: 1240px; margin: 0 auto; padding: 14px 28px 64px; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px 44px; }
+.notes h2 { font-size: 21px; line-height: 1.25; margin: 22px 0 6px; }
+.notes p { margin: 0 0 10px; max-width: 62ch; }
+.oops { background: var(--paper); border-left: 9px solid var(--alarm); border-radius: 6px; padding: 14px 18px 12px; margin: 0 0 22px; max-width: 46em; }
+
+@media (max-width: 900px) {
+  .lane { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+  .belt { position: static; }
+  main { padding: 20px 16px; } .sign-in { padding: 18px 16px 14px; } .notes { padding: 8px 16px 48px; }
+  .shell { padding: 10px; border-width: 8px; border-radius: 24px; } .handle { border-width: 8px; height: 50px; }
+  .beam { top: -10px; bottom: -10px; }
+}
+@media (prefers-reduced-motion: reduce) { .scanning .beam, .scanning canvas { animation: none; } }
+</style>
+</head>
+<body>
+<header class="sign"><div class="sign-in">
+  <h1>Excess Baggage</h1>
+  <p>Old Excel files carry more than their cells. Put an .xls file through the scanner and see what is still packed inside.</p>
+</div></header>
+
+<main>
+  <div class="controls">
+    <button class="pick" id="pick" type="button">Scan an .xls file</button>
+    <input type="file" id="file" accept=".xls,.xlt,application/vnd.ms-excel" hidden>
+    <button class="plain" id="sample" type="button">Scan the toy shop sample</button>
+    <span class="promise">Your file stays in this tab. The page is not able to send anything.</span>
+  </div>
+  <div class="oops" id="oops" role="alert" hidden></div>
+  <div class="lane" id="lane">
+    <section class="belt" aria-label="Picture of the file">
+      <div class="case"><div class="handle"></div>
+        <div class="shell"><div class="film" id="film">
+          <canvas id="xray" role="img" aria-label="Every byte of the file as a coloured dot"></canvas>
+          <svg id="marks" aria-hidden="true"></svg><div class="beam"></div>
+        </div></div>
+        <div class="wheels" aria-hidden="true"><i></i><i></i></div><div class="belt-top" aria-hidden="true"></div>
+      </div>
+      <ul class="key">
+        <li><i style="background:var(--words)"></i>Words</li><li><i style="background:var(--numbers)"></i>Numbers and formulas</li>
+        <li><i style="background:var(--machine)"></i>Excel’s own settings</li><li><i style="background:var(--unused)"></i>Not used by anything</li>
+      </ul>
+      <p class="facts" id="facts"></p>
+      <div class="bytes" id="bytes" hidden></div>
+    </section>
+    <section aria-label="What the file carries">
+      <h2 class="verdict" id="verdict" aria-live="polite"></h2>
+      <ul class="tags" id="tags"></ul>
+    </section>
+  </div>
+</main>
+
+<section class="notes">
+  <div><h2>One old file in six carries numbers from another file</h2>
+    <p>When a formula points at another workbook, Excel keeps a copy of the cells it read. The copy travels with your file, even if you never send the other one.</p>
+    <p>We scanned a sample of 2,999 real office files that became public in the Enron case. 473 of them held such copies: 1,480,161 values in all, and 214 in the middle file.</p></div>
+  <div><h2>How to read the picture</h2>
+    <p>Each dot is one byte of your file, in the order it sits on the disk. The colour says what the byte is for, and a darker dot is a larger value. White is empty space.</p>
+    <p>Choose a tag to see where that thing sits. Click any spot to read its bytes.</p></div>
+  <div><h2>What it can miss</h2>
+    <p>It reads .xls files from Excel 5 to Excel 2003. It does not open .xlsx files or files with a password. A clean result means that these checks found nothing, not that the file is safe to share.</p></div>
+</section>
+
+<script>/*SCAN*/</script>
+<script>
+const SAMPLE = '/*SAMPLE*/';
+/*APP*/
+</script>
+</body>
+</html>
