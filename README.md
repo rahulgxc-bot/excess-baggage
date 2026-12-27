@@ -1,8 +1,10 @@
-<p align="center"><img src="docs/social.png" alt="Excess Baggage: a suitcase drawn from the bytes of an Excel file" width="100%"></p>
+<p align="center"><a href="https://rahulgxc-bot.github.io/excess-baggage/"><img src="docs/social.png" alt="Excess Baggage: a suitcase drawn from the bytes of an Excel file" width="100%"></a></p>
 
 # Excess Baggage
 
 **An airport scanner for old Excel files.** Put an `.xls` file in and see what it still carries: names, hidden sheets, printers, and numbers copied from files you never sent.
+
+**[Open the scanner](https://rahulgxc-bot.github.io/excess-baggage/)**. It starts with a made-up sample, so you can look around without a file of your own.
 
 Everything happens in your browser. The page is one HTML file with no dependencies, and its own security policy stops it from sending anything.
 
@@ -33,7 +35,7 @@ The files are office files from around 2000, so the shares say little about file
 
 ## Try it
 
-Open `index.html`, or use the scanner in Node:
+Use the [web page](https://rahulgxc-bot.github.io/excess-baggage/), open `index.html` from a copy of this repository, or use the scanner in Node:
 
 ```js
 const { scan } = require('./src/scan.js');
