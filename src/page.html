@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Excess Baggage: see what an old Excel file still carries</title>
-<meta name="description" content="Put an old .xls file through the scanner and see the names, hidden sheets and numbers from other files that it still carries. The file never leaves your browser.">
+<title>Excess Baggage: see what an Excel file still carries</title>
+<meta name="description" content="Put an .xlsx or .xls file through the scanner and see the names, hidden sheets and numbers from other files that it still carries. The file never leaves your browser.">
 <link rel="canonical" href="https://rahulgxc-bot.github.io/excess-baggage/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Excess Baggage: see what an old Excel file still carries">
@@ -92,6 +92,10 @@ main { max-width: 1240px; margin: 0 auto; padding: 28px; }
 .fix strong { display: block; }
 .common { color: var(--quiet); font-size: 15px; }
 
+.save { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px 18px; align-items: center; margin-top: 18px; }
+.save label { display: flex; gap: 10px; align-items: start; font-size: 15.5px; line-height: 1.35; }
+.save input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--ink); }
+
 /* bytes */
 .bytes { margin-top: 24px; background: var(--paper); border-radius: 10px; padding: 18px 20px; }
 .bytes header { display: flex; gap: 14px; justify-content: space-between; align-items: start; }
@@ -111,6 +115,7 @@ main { max-width: 1240px; margin: 0 auto; padding: 28px; }
 
 @media (max-width: 900px) {
   .lane { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+  .save { grid-template-columns: minmax(0, 1fr); justify-items: start; }
   .belt { position: static; }
   main { padding: 20px 16px; } .sign-in { padding: 18px 16px 14px; } .notes { padding: 8px 16px 48px; }
   .shell { padding: 10px; border-width: 8px; border-radius: 24px; } .handle { border-width: 8px; height: 50px; }
@@ -122,14 +127,15 @@ main { max-width: 1240px; margin: 0 auto; padding: 28px; }
 <body>
 <header class="sign"><div class="sign-in">
   <h1>Excess Baggage</h1>
-  <p>Old Excel files carry more than their cells. Put an .xls file through the scanner and see what is still packed inside.</p>
+  <p>Excel files carry more than their cells. Put an .xlsx or .xls file through the scanner and see what is still packed inside.</p>
 </div></header>
 
 <main>
   <div class="controls">
-    <button class="pick" id="pick" type="button">Scan an .xls file</button>
-    <input type="file" id="file" accept=".xls,.xlt,application/vnd.ms-excel" hidden>
-    <button class="plain" id="sample" type="button">Scan the toy shop sample</button>
+    <button class="pick" id="pick" type="button">Scan an Excel file</button>
+    <input type="file" id="file" accept=".xls,.xlt,.xlsx,.xlsm,.xltx,.xltm,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+    <button class="plain" id="sample" type="button">Scan the old sample (.xls)</button>
+    <button class="plain" id="samplex" type="button">Scan the new sample (.xlsx)</button>
     <span class="promise">Your file stays in this tab. The page is not able to send anything.</span>
   </div>
   <div class="oops" id="oops" role="alert" hidden></div>
@@ -152,6 +158,10 @@ main { max-width: 1240px; margin: 0 auto; padding: 28px; }
     <section aria-label="What the file carries">
       <h2 class="verdict" id="verdict" aria-live="polite"></h2>
       <ul class="tags" id="tags"></ul>
+      <div class="save" id="save" hidden>
+        <button class="pick" id="report" type="button">Save a report</button>
+        <label><input type="checkbox" id="details"> <span>Put the names, texts and places found into the report too. Then the report is as private as the file.</span></label>
+      </div>
     </section>
   </div>
 </main>
@@ -162,14 +172,17 @@ main { max-width: 1240px; margin: 0 auto; padding: 28px; }
     <p>We scanned a sample of 2,999 real office files that became public in the Enron case. 473 of them held such copies: 1,480,161 values in all, and 214 in the middle file.</p></div>
   <div><h2>How to read the picture</h2>
     <p>Each dot is one byte of your file, in the order it sits on the disk. The colour says what the byte is for, and a darker dot is a larger value. White is empty space.</p>
-    <p>Choose a tag to see where that thing sits. Click any spot to read its bytes.</p></div>
+    <p>Choose a tag to see where that thing sits. Click any spot to read its bytes. The parts of an .xlsx file are packed, so there you see which part holds the thing, and its bytes don’t read as text.</p></div>
   <div><h2>What it can miss</h2>
-    <p>It reads .xls files from Excel 5 to Excel 2003. It does not open .xlsx files or files with a password. A clean result means that these checks found nothing, not that the file is safe to share.</p></div>
+    <p>It reads .xlsx, .xlsm, and .xls from Excel 5 on. It does not open .xlsb files or files with a password. In .xlsx files it does not read what a picture shows, what macros do, or when a colour rule applies. A clean result means that these checks found nothing, not that the file is safe to share.</p></div>
 </section>
 
 <script>/*SCAN*/</script>
+<script>/*SCANX*/</script>
+<script>/*TAGS*/</script>
+<script>/*REPORT*/</script>
 <script>
-const SAMPLE = '/*SAMPLE*/';
+const SAMPLE = '/*SAMPLE*/', SAMPLEX = '/*SAMPLEX*/';
 /*APP*/
 </script>
 </body>
